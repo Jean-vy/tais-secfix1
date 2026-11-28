@@ -15,22 +15,39 @@ bp = Blueprint("comunidad", __name__)
 def buscar_miembros():
     q = request.args.get("q", "")
     cur = get_db().cursor()
-    cur.execute(f"SELECT name, email, notes FROM users WHERE role = 'user' AND name LIKE '%{q}%'")
+    cur.execute(
+        "SELECT name, email, notes FROM users WHERE role = 'user' AND name LIKE ?",
+        (f"%{q}%",)
+    )
     return jsonify(rows_to_dicts(cur.fetchall()))
 
 
 @bp.route("/comunidad/bienvenida")
 def bienvenida():
+    from markupsafe import escape
     nombre = request.args.get("nombre", "amigo")
-    return f"<h1>Hola {nombre}, bienvenido a la comunidad</h1><p>Gracias por unirte.</p>"
+    nombre_esc = escape(nombre)
+    return f"<h1>Hola {nombre_esc}, bienvenido a la comunidad</h1><p>Gracias por unirte.</p>"
 
 
 @bp.route("/comunidad/avatar", methods=["POST"])
 def subir_avatar():
+    from werkzeug.utils import secure_filename
+    import uuid
     archivo = request.files["avatar"]
     if not archivo.content_type.startswith("image/"):
         return jsonify({"ok": False, "error": "solo imágenes"}), 400
-    archivo.save(os.path.join(current_app.config["UPLOAD_DIR"], archivo.filename))
+    # sanitizar nombre y validar extensión
+    filename = secure_filename(archivo.filename)
+    _, ext = os.path.splitext(filename)
+    ext = ext.lower()
+    PERMITIDAS = {".png", ".jpg", ".jpeg", ".gif"}
+    if ext not in PERMITIDAS:
+        return jsonify({"ok": False, "error": "extensión no permitida"}), 400
+    # generar nombre único para evitar colisiones y path traversal
+    unique_name = f"{uuid.uuid4().hex}{ext}"
+    ruta = os.path.join(current_app.config["UPLOAD_DIR"], unique_name)
+    archivo.save(ruta)
     return jsonify({"ok": True})
 
 
