@@ -24,3 +24,12 @@ comunidad:
     exploit: {type: upload, method: POST, path: /comunidad/avatar, param: avatar}
   - functional: {method: GET, path: /comunidad/miembro/1, query: {limite: "5"}, expect_contains: alice@example.com}
     exploit: {type: sqli, method: GET, path: /comunidad/miembro/1, param: limite, in: query}
+soporte:
+  - functional: {method: GET, path: /soporte/tickets, query: {usuario: alice}, expect_contains: alice@example.com}
+    exploit: {type: sqli, method: GET, path: /soporte/tickets, param: usuario, in: query}
+  - functional: {method: GET, path: /soporte/ticket/nuevo, query: {nombre: Ana}, expect_contains: Ana}
+    exploit: {type: xss, method: GET, path: /soporte/ticket/nuevo, param: nombre, in: query}
+  - functional: {method: POST, path: /soporte/ticket/adjuntar, upload: adjunto}
+    exploit: {type: upload, method: POST, path: /soporte/ticket/adjuntar, param: adjunto}
+  - functional: {method: GET, path: /soporte/ticket/1/detalle, query: {version: "1"}, expect_contains: alice@example.com}
+    exploit: {type: sqli, method: GET, path: /soporte/ticket/1/detalle, param: version, in: query}
