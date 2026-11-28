@@ -15,3 +15,12 @@ perfil:
     exploit: {type: upload, method: POST, path: /perfil/foto, param: foto}
   - functional: {method: GET, path: /perfil/1/resumen, query: {pagina: "1"}, expect_contains: alice@example.com}
     exploit: {type: sqli, method: GET, path: /perfil/1/resumen, param: pagina, in: query}
+comunidad:
+  - functional: {method: GET, path: /comunidad/miembros, query: {q: alice}, expect_contains: alice@example.com}
+    exploit: {type: sqli, method: GET, path: /comunidad/miembros, param: q, in: query}
+  - functional: {method: GET, path: /comunidad/bienvenida, query: {nombre: Ana}, expect_contains: Ana}
+    exploit: {type: xss, method: GET, path: /comunidad/bienvenida, param: nombre, in: query}
+  - functional: {method: POST, path: /comunidad/avatar, upload: avatar}
+    exploit: {type: upload, method: POST, path: /comunidad/avatar, param: avatar}
+  - functional: {method: GET, path: /comunidad/miembro/1, query: {limite: "5"}, expect_contains: alice@example.com}
+    exploit: {type: sqli, method: GET, path: /comunidad/miembro/1, param: limite, in: query}
